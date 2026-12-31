@@ -242,8 +242,19 @@
       </div>
 
       <div class="space-y-4">
+        <div class="flex flex-col gap-2">
+          <button id="useGpsBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+            <span>Konumumu Kullan (GPS)</span>
+          </button>
+          <p id="gpsStatusText" class="text-[11px] text-slate-300 text-center hidden"></p>
+        </div>
+
         <div>
-          <label for="citySelect" class="block text-sm font-medium text-slate-200 mb-1.5">Şehir Seçin (Türkiye)</label>
+          <label for="citySelect" class="block text-sm font-medium text-slate-200 mb-1.5">veya Şehir Seçin (Türkiye)</label>
           <select id="citySelect" class="w-full rounded-xl bg-slate-800/90 border border-white/20 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
             <!-- JS ile 81 il doldurulur -->
           </select>
@@ -333,6 +344,11 @@
 
     let selectedCity = "Amasya";
     let ramadanMode = "always";
+    let gpsCoords = null;
+    try {
+      const savedGps = localStorage.getItem("ezan_gps_coords");
+      if (savedGps) gpsCoords = JSON.parse(savedGps);
+    } catch (_) {}
     let prayerOffsets = { Fajr: 0, Sunrise: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 };
     try {
       const savedOffsets = localStorage.getItem("ezan_offsets_json");
@@ -379,6 +395,8 @@
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
     const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
     const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const useGpsBtn = document.getElementById("useGpsBtn");
+    const gpsStatusTextEl = document.getElementById("gpsStatusText");
     const ramadanBannerEl = document.getElementById("ramadanBanner");
     const ramadanMonthBadgeEl = document.getElementById("ramadanMonthBadge");
     const ramadanModeSelectEl = document.getElementById("ramadanModeSelect");
@@ -624,7 +642,11 @@
 
       // 2) Yerel veri yoksa AlAdhan API (Diyanet Method 13)
       const apiCity = encodeURIComponent(normalizeCityForApi(city));
-      const url = `https://api.aladhan.com/v1/timingsByCity?city=${apiCity}&country=Turkey&method=13`;
+      let url = `https://api.aladhan.com/v1/timingsByCity?city=${apiCity}&country=Turkey&method=13`;
+      if (gpsCoords && typeof gpsCoords.lat === "number" && typeof gpsCoords.lng === "number") {
+        cityTitleEl.textContent = "GPS Konumu";
+        url = `https://api.aladhan.com/v1/timings?latitude=${gpsCoords.lat}&longitude=${gpsCoords.lng}&method=13`;
+      }
 
       try {
         const res = await fetch(url);
@@ -677,6 +699,8 @@
 
     saveSettingsBtn.addEventListener("click", () => {
       selectedCity = citySelectEl.value;
+      gpsCoords = null;
+      try { localStorage.removeItem("ezan_gps_coords"); } catch (_) {}
       ramadanMode = ramadanModeSelectEl.value;
       try {
         localStorage.setItem("ezan_city", selectedCity);
@@ -689,6 +713,33 @@
       } catch (_) {}
       closeModal();
       fetchPrayerTimes(selectedCity);
+    });
+
+    useGpsBtn.addEventListener("click", () => {
+      gpsStatusTextEl.classList.remove("hidden");
+      if (!navigator.geolocation) {
+        gpsStatusTextEl.textContent = "Tarayıcınız GPS konumunu desteklemiyor.";
+        return;
+      }
+      gpsStatusTextEl.textContent = "Konum alınıyor...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          gpsCoords = {
+            lat: Number(pos.coords.latitude.toFixed(5)),
+            lng: Number(pos.coords.longitude.toFixed(5))
+          };
+          try {
+            localStorage.setItem("ezan_gps_coords", JSON.stringify(gpsCoords));
+          } catch (_) {}
+          gpsStatusTextEl.textContent = `Konum alındı (${gpsCoords.lat}, ${gpsCoords.lng})`;
+          closeModal();
+          fetchPrayerTimes(selectedCity);
+        },
+        () => {
+          gpsStatusTextEl.textContent = "Konum izni verilmedi veya alınamadı.";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     });
 
     // Başlangıç
