@@ -1,19 +1,12 @@
-# Ezan Vakitleri (Amasya Büyük Camii Temalı)
+# Ezan Vakitleri (Telefona Kurulabilir PWA)
 
-Türkiye'nin 81 ili için günlük ezan vakitlerini canlı geri sayım ile gösteren, **Ramazan İftar & Sahur** sayacı içeren tek sayfalık web uygulaması.
+GitHub Pages üzerinden yayınlayıp Android ve iPhone cihazlara **uygulama olarak yükleyebileceğiniz** (PWA) Ezan Vakitleri uygulaması.
 
-## Özellikler
-- **Amasya Büyük Camii (Sultan II. Bayezid Camii)** arka planlı modern, cam efektli (glassmorphism) arayüz
-- **Canlı Geri Sayım:** Bir sonraki ezan vaktine kalan saat, dakika ve saniyeyi sürekli günceller
-- **Günlük Vakitler:** Sırasıyla *İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı*
-- **Ramazan İftar & Sahur Paneli:** İftar ve sahur saatlerini, kalan süreyi hem saat-dakika hem de toplam dakika olarak gösterir (Ayarlar'dan *Her zaman göster / Sadece Ramazan ayında / Gizle* seçilebilir)
-- **81 İl Desteği:** Ayarlar menüsünden seçilen şehir `localStorage` ile tarayıcıda hatırlanır
-
-## Veri Kaynağı
-Vakitler, **AlAdhan API** üzerinden **Diyanet İşleri Başkanlığı hesaplama metodu (`method=13`)** kullanılarak çekilir. İnternet bağlantısı olmadığında yerleşik yedek saatler devreye girer.
-
-## GitHub Pages ile Yayınlama
-1. Bu klasördeki tüm dosyaları (`index.html`, `assets/`, `README.md`, `.gitignore`) yeni bir GitHub deposuna yükleyin.
-2. Depo ayarlarında **Settings → Pages** bölümüne gidin.
-3. **Source** olarak **Deploy from a branch**, branch olarak **`main`** (`/root`) seçip **Save** butonuna tıklayın.
-4. Birkaç dakika içinde siteniz yayına alınacaktır.
+## GitHub'a Yükleme ve Telefona Kurma
+1. Bu klasördeki dosyaları (`index.html`, `manifest.json`, `sw.js`, `assets/`, `README.md`) yeni bir GitHub deposuna yükleyin.
+2. **Settings → Pages** bölümünde **main (/root)** seçip **Save** deyin.
+3. GitHub'ın verdiği `https://<kullanici-adi>.github.io/<depo-adi>/` adresini telefonunuzdaki tarayıcıda (Android: **Chrome**, iPhone: **Safari**) açın.
+4. Tarayıcı menüsünden:
+   - **Android (Chrome):** **"Uygulamayı yükle"** veya **"Ana ekrana ekle"**
+   - **iPhone (Safari):** Paylaş simgesi → **"Ana Ekrana Ekle"**
+5. Artık uygulama telefonunuzun ana ekranında tam ekran bir mobil uygulama gibi çalışır.
