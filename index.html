@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ezan Vakitleri - Amasya Büyük Camii</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f8fafc;
+      background-color: #0f172a;
+      overflow-x: hidden;
+    }
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: url("assets/amasya-buyuk-camii.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transform: scale(1.02);
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 18, 32, 0.72) 0%,
+        rgba(15, 23, 42, 0.56) 45%,
+        rgba(8, 13, 24, 0.86) 100%
+      );
+      backdrop-filter: blur(1.5px);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-tile {
+      background: rgba(15, 23, 42, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+    .glass-tile.next-prayer {
+      background: rgba(217, 119, 6, 0.24);
+      border-color: rgba(251, 191, 36, 0.72);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.22);
+      transform: translateY(-2px);
+    }
+    .glass-tile.active-prayer {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <!-- Üst Başlık / Şehir ve Ayarlar -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 id="cityTitle" class="text-lg sm:text-xl font-bold tracking-tight text-white">Amasya</h1>
+          <span id="dataSourceBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            Diyanet Metodu (13)
+          </span>
+        </div>
+        <p id="dateDisplay" class="text-xs sm:text-sm text-slate-300">Yükleniyor...</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="hidden sm:flex flex-col items-end mr-2">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400">Şu An</span>
+        <span id="currentClock" class="text-base font-semibold text-white tabular-nums">--:--:--</span>
+      </div>
+      <button
+        id="openSettingsBtn"
+        type="button"
+        class="glass-card hover:bg-slate-800/70 transition px-3.5 py-2 rounded-xl flex items-center gap-2 text-sm font-medium text-white cursor-pointer"
+        aria-label="Ayarları aç"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+        <span>Ayarlar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center gap-6 py-6 sm:py-10">
+    <!-- En Üstteki Geri Sayım Göstergesi -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm font-medium mb-3">
+        <span class="w-2 h-2 rounded-full bg-amber-400 live-dot"></span>
+        <span id="nextPrayerLabel">Bir sonraki ezan vaktine kalan süre</span>
+      </div>
+
+      <div class="flex items-baseline justify-center gap-2 sm:gap-4 my-2">
+        <div class="flex flex-col items-center">
+          <span id="cdHours" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white tabular-nums drop-shadow-md">00</span>
+          <span class="text-[11px] sm:text-xs uppercase tracking-widest text-slate-300 mt-1">Saat</span>
+        </div>
+        <span class="text-4xl sm:text-6xl font-light text-amber-400/80 -mt-5">:</span>
+        <div class="flex flex-col items-center">
+          <span id="cdMinutes" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white tabular-nums drop-shadow-md">00</span>
+          <span class="text-[11px] sm:text-xs uppercase tracking-widest text-slate-300 mt-1">Dakika</span>
+        </div>
+        <span class="text-4xl sm:text-6xl font-light text-amber-400/80 -mt-5">:</span>
+        <div class="flex flex-col items-center">
+          <span id="cdSeconds" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-amber-300 tabular-nums drop-shadow-md">00</span>
+          <span class="text-[11px] sm:text-xs uppercase tracking-widest text-slate-300 mt-1">Saniye</span>
+        </div>
+      </div>
+
+      <!-- İlerleme Çubuğu -->
+      <div class="max-w-lg mx-auto mt-6">
+        <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+          <span id="prevPrayerInfo">Önceki: --</span>
+          <span id="progressPercent" class="tabular-nums text-amber-300 font-medium">%0</span>
+          <span id="nextPrayerInfo">Sonraki: --</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-900/60 rounded-full overflow-hidden border border-white/10">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 rounded-full transition-all duration-700" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ramazan / İftar ve Sahur Geri Sayım Şeridi -->
+    <section id="ramadanBanner" class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35 bg-gradient-to-r from-amber-950/45 via-slate-900/55 to-amber-950/45 shadow-xl">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+            🏮
+          </div>
+          <div>
+            <div class="flex items-center justify-center sm:justify-start gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-amber-200">Ramazan İftar & Sahur</h2>
+              <span id="ramadanMonthBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40">Mübarek Ramazan</span>
+            </div>
+            <p id="iftarSubText" class="text-xs text-slate-300 mt-0.5">İftara kalan süre canlı olarak hesaplanıyor</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400">Sahur (İmsak)</span>
+            <span id="sahurTimeText" class="text-lg sm:text-xl font-bold text-slate-100 tabular-nums">--:--</span>
+          </div>
+          <div class="w-px h-8 bg-white/15" aria-hidden="true"></div>
+          <div class="text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-amber-300/90">İftar (Akşam)</span>
+            <span id="iftarTimeText" class="text-lg sm:text-xl font-bold text-amber-300 tabular-nums">--:--</span>
+          </div>
+          <div class="w-px h-8 bg-white/15" aria-hidden="true"></div>
+          <div class="text-center min-w-[110px]">
+            <span id="iftarCountdownLabel" class="block text-[10px] uppercase tracking-wider text-emerald-300">İftara Kalan</span>
+            <span id="iftarMinutesLeft" class="text-lg sm:text-xl font-extrabold text-emerald-300 tabular-nums">-- dk</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Günlük Ezan Vakitleri (Sırasıyla: İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı) -->
+    <section aria-label="Günlük Ezan Vakitleri">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" id="prayerCardsGrid">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+
+    <!-- Alt Bilgi / Durum -->
+    <div id="statusMessage" class="text-center text-xs text-slate-300/90 hidden"></div>
+  </main>
+
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-5 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300/80">
+    <span>Arka plan: Amasya Sultan II. Bayezid Camii (Büyük Camii)</span>
+    <span id="hijriDateDisplay" class="text-amber-200/90"></span>
+  </footer>
+
+  <!-- Ayarlar Modalı -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="glass-card bg-slate-900/90 border border-white/20 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="settingsModalTitle" class="text-lg font-bold text-white">Ayarlar</h2>
+        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white transition p-1 rounded-lg cursor-pointer" aria-label="Kapat">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="citySelect" class="block text-sm font-medium text-slate-200 mb-1.5">Şehir Seçin (Türkiye)</label>
+          <select id="citySelect" class="w-full rounded-xl bg-slate-800/90 border border-white/20 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <!-- JS ile 81 il doldurulur -->
+          </select>
+        </div>
+
+        <div>
+          <label for="ramadanModeSelect" class="block text-sm font-medium text-slate-200 mb-1.5">Ramazan / İftar Paneli</label>
+          <select id="ramadanModeSelect" class="w-full rounded-xl bg-slate-800/90 border border-white/20 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="always">Her zaman göster</option>
+            <option value="auto">Sadece Ramazan ayında otomatik göster</option>
+            <option value="hide">Gizle</option>
+          </select>
+        </div>
+
+        <div class="rounded-xl bg-slate-800/50 border border-white/10 p-3.5 text-xs text-slate-300 leading-relaxed">
+          Vakitler, internet bağlantısı olduğunda <strong>AlAdhan API (Diyanet İşleri Başkanlığı - Method 13)</strong> üzerinden otomatik çekilir. Bağlantı sağlanamazsa yerleşik yedek saatler kullanılır.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+            Vazgeç
+          </button>
+          <button id="saveSettingsBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg cursor-pointer">
+            Kaydet ve Güncelle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TURKEY_CITIES = [
+      "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
+      "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik",
+      "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum",
+      "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir",
+      "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Iğdır", "Isparta", "İstanbul",
+      "İzmir", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kırıkkale",
+      "Kırklareli", "Kırşehir", "Kilis", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa",
+      "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye",
+      "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Şanlıurfa", "Şırnak",
+      "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
+    ];
+
+    const PRAYER_ORDER = [
+      { key: "Fajr", label: "İmsak", icon: "🌙" },
+      { key: "Sunrise", label: "Güneş", icon: "🌅" },
+      { key: "Dhuhr", label: "Öğle", icon: "☀️" },
+      { key: "Asr", label: "İkindi", icon: "🌤️" },
+      { key: "Maghrib", label: "Akşam", icon: "🌇" },
+      { key: "Isha", label: "Yatsı", icon: "🌌" }
+    ];
+
+    // Çevrimdışı / yedek vakitler (Amasya referans alınmıştır)
+    const FALLBACK_TIMINGS = {
+      Fajr: "06:24",
+      Sunrise: "07:53",
+      Dhuhr: "12:46",
+      Asr: "15:15",
+      Maghrib: "17:31",
+      Isha: "18:55"
+    };
+
+    let selectedCity = "Amasya";
+    let ramadanMode = "always";
+    let isRamadanMonth = false;
+    try {
+      const savedMode = localStorage.getItem("ezan_ramadan_mode");
+      if (savedMode && ["always", "auto", "hide"].includes(savedMode)) ramadanMode = savedMode;
+    } catch (_) {}
+    try {
+      const saved = localStorage.getItem("ezan_city");
+      if (saved && TURKEY_CITIES.includes(saved)) selectedCity = saved;
+    } catch (_) {}
+
+    let currentTimings = { ...FALLBACK_TIMINGS };
+    let countdownInterval = null;
+
+    const cityTitleEl = document.getElementById("cityTitle");
+    const dateDisplayEl = document.getElementById("dateDisplay");
+    const hijriDateDisplayEl = document.getElementById("hijriDateDisplay");
+    const currentClockEl = document.getElementById("currentClock");
+    const dataSourceBadgeEl = document.getElementById("dataSourceBadge");
+    const statusMessageEl = document.getElementById("statusMessage");
+    const prayerCardsGridEl = document.getElementById("prayerCardsGrid");
+
+    const nextPrayerLabelEl = document.getElementById("nextPrayerLabel");
+    const cdHoursEl = document.getElementById("cdHours");
+    const cdMinutesEl = document.getElementById("cdMinutes");
+    const cdSecondsEl = document.getElementById("cdSeconds");
+    const prevPrayerInfoEl = document.getElementById("prevPrayerInfo");
+    const nextPrayerInfoEl = document.getElementById("nextPrayerInfo");
+    const progressPercentEl = document.getElementById("progressPercent");
+    const progressBarEl = document.getElementById("progressBar");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const citySelectEl = document.getElementById("citySelect");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const ramadanBannerEl = document.getElementById("ramadanBanner");
+    const ramadanMonthBadgeEl = document.getElementById("ramadanMonthBadge");
+    const ramadanModeSelectEl = document.getElementById("ramadanModeSelect");
+    const sahurTimeTextEl = document.getElementById("sahurTimeText");
+    const iftarTimeTextEl = document.getElementById("iftarTimeText");
+    const iftarCountdownLabelEl = document.getElementById("iftarCountdownLabel");
+    const iftarMinutesLeftEl = document.getElementById("iftarMinutesLeft");
+    const iftarSubTextEl = document.getElementById("iftarSubText");
+
+    function populateCitySelect() {
+      citySelectEl.innerHTML = TURKEY_CITIES.map(
+        (city) => `<option value="${city}" ${city === selectedCity ? "selected" : ""}>${city}</option>`
+      ).join("");
+    }
+
+    function normalizeCityForApi(city) {
+      const map = {
+        "İ": "I", "ı": "i", "Ş": "S", "ş": "s", "Ğ": "G", "ğ": "g",
+        "Ü": "U", "ü": "u", "Ö": "O", "ö": "o", "Ç": "C", "ç": "c"
+      };
+      return city.replace(/[İıŞşĞğÜüÖöÇç]/g, (c) => map[c] || c);
+    }
+
+    function parseTimeToDate(timeStr, baseDate) {
+      const clean = String(timeStr || "00:00").split(" ")[0];
+      const [h, m] = clean.split(":").map(Number);
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), h || 0, m || 0, 0, 0);
+      return d;
+    }
+
+    function formatTwo(num) {
+      return String(Math.max(0, Math.floor(num))).padStart(2, "0");
+    }
+
+    function updateDateHeader(hijriText) {
+      const now = new Date();
+      try {
+        dateDisplayEl.textContent = now.toLocaleDateString("tr-TR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      } catch (_) {
+        dateDisplayEl.textContent = now.toDateString();
+      }
+      if (hijriText) {
+        hijriDateDisplayEl.textContent = `Hicri: ${hijriText}`;
+      } else {
+        hijriDateDisplayEl.textContent = "";
+      }
+    }
+
+    function renderPrayerCards(nextKey, activeKey) {
+      prayerCardsGridEl.innerHTML = PRAYER_ORDER.map((item) => {
+        const rawTime = currentTimings[item.key] || "--:--";
+        const time = String(rawTime).split(" ")[0];
+        const isNext = item.key === nextKey;
+        const isActive = item.key === activeKey;
+
+        let classes = "glass-tile rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center relative";
+        let badge = "";
+        if (isNext) {
+          classes += " next-prayer";
+          badge = `<span class="absolute -top-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 shadow">Sıradaki</span>`;
+        } else if (isActive) {
+          classes += " active-prayer";
+          badge = `<span class="absolute -top-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-400/90 text-slate-950">Şu An</span>`;
+        }
+
+        return `
+          <div class="${classes}">
+            ${badge}
+            <span class="text-xl mb-1.5" aria-hidden="true">${item.icon}</span>
+            <span class="text-xs sm:text-sm font-medium ${isNext ? "text-amber-200" : "text-slate-300"}">${item.label}</span>
+            <span class="text-xl sm:text-2xl font-bold mt-1 tabular-nums ${isNext ? "text-white" : "text-slate-100"}">${time}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      currentClockEl.textContent = now.toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const prayerDates = PRAYER_ORDER.map((p) => ({
+        ...p,
+        timeStr: String(currentTimings[p.key] || "00:00").split(" ")[0],
+        date: parseTimeToDate(currentTimings[p.key], now)
+      }));
+
+      let nextIdx = prayerDates.findIndex((p) => p.date > now);
+      let nextPrayer, prevPrayer;
+
+      if (nextIdx === -1) {
+        // Yatsı geçti -> yarının İmsak vakti
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        nextPrayer = {
+          ...prayerDates[0],
+          date: parseTimeToDate(currentTimings[prayerDates[0].key], tomorrow)
+        };
+        prevPrayer = prayerDates[prayerDates.length - 1];
+      } else if (nextIdx === 0) {
+        // İmsak öncesi -> dünün Yatsı vakti
+        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        nextPrayer = prayerDates[0];
+        prevPrayer = {
+          ...prayerDates[prayerDates.length - 1],
+          date: parseTimeToDate(currentTimings[prayerDates[prayerDates.length - 1].key], yesterday)
+        };
+      } else {
+        nextPrayer = prayerDates[nextIdx];
+        prevPrayer = prayerDates[nextIdx - 1];
+      }
+
+      const diffMs = Math.max(0, nextPrayer.date - now);
+      const totalSec = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSec / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+
+      cdHoursEl.textContent = formatTwo(hours);
+      cdMinutesEl.textContent = formatTwo(minutes);
+      cdSecondsEl.textContent = formatTwo(seconds);
+
+      nextPrayerLabelEl.textContent = `${nextPrayer.label} vaktine kalan süre`;
+      prevPrayerInfoEl.textContent = `${prevPrayer.label} (${prevPrayer.timeStr})`;
+      nextPrayerInfoEl.textContent = `${nextPrayer.label} (${nextPrayer.timeStr})`;
+
+      const spanMs = Math.max(1, nextPrayer.date - prevPrayer.date);
+      const elapsedMs = Math.max(0, now - prevPrayer.date);
+      const pct = Math.min(100, Math.max(0, (elapsedMs / spanMs) * 100));
+      progressBarEl.style.width = `${pct.toFixed(1)}%`;
+      progressPercentEl.textContent = `%${Math.round(pct)}`;
+
+      renderPrayerCards(nextPrayer.key, prevPrayer.key);
+      updateRamadanPanel(now);
+    }
+
+    function updateRamadanPanel(now) {
+      const shouldShow =
+        ramadanMode === "always" || (ramadanMode === "auto" && isRamadanMonth);
+      if (!shouldShow) {
+        ramadanBannerEl.classList.add("hidden");
+        return;
+      }
+      ramadanBannerEl.classList.remove("hidden");
+      ramadanMonthBadgeEl.classList.toggle("hidden", !isRamadanMonth);
+
+      const sahurStr = String(currentTimings.Fajr || "00:00").split(" ")[0];
+      const iftarStr = String(currentTimings.Maghrib || "00:00").split(" ")[0];
+      sahurTimeTextEl.textContent = sahurStr;
+      iftarTimeTextEl.textContent = iftarStr;
+
+      const sahurDate = parseTimeToDate(sahurStr, now);
+      const iftarDate = parseTimeToDate(iftarStr, now);
+
+      if (now < sahurDate) {
+        const diffMin = Math.ceil((sahurDate - now) / 60000);
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        iftarCountdownLabelEl.textContent = "Sahura Kalan";
+        iftarMinutesLeftEl.textContent = h > 0 ? `${h} sa ${m} dk` : `${m} dk`;
+        iftarSubTextEl.textContent = `İmsak (Sahur) vaktine toplam ${diffMin} dakika kaldı`;
+      } else if (now < iftarDate) {
+        const diffMin = Math.ceil((iftarDate - now) / 60000);
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        iftarCountdownLabelEl.textContent = "İftara Kalan";
+        iftarMinutesLeftEl.textContent = h > 0 ? `${h} sa ${m} dk` : `${m} dk`;
+        iftarSubTextEl.textContent = `İftar vaktine toplam ${diffMin} dakika kaldı`;
+      } else {
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrowSahur = parseTimeToDate(sahurStr, tomorrow);
+        const diffMin = Math.ceil((tomorrowSahur - now) / 60000);
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        iftarCountdownLabelEl.textContent = "İftar Tamamlandı";
+        iftarMinutesLeftEl.textContent = `${h} sa ${m} dk`;
+        iftarSubTextEl.textContent = `Yarınki sahura (İmsak) toplam ${diffMin} dakika kaldı`;
+      }
+    }
+
+    async function fetchPrayerTimes(city) {
+      cityTitleEl.textContent = city;
+      statusMessageEl.classList.add("hidden");
+      dataSourceBadgeEl.textContent = "Güncelleniyor...";
+      dataSourceBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30";
+
+      const apiCity = encodeURIComponent(normalizeCityForApi(city));
+      const url = `https://api.aladhan.com/v1/timingsByCity?city=${apiCity}&country=Turkey&method=13`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("API yanıt vermedi");
+        const json = await res.json();
+        if (json && json.code === 200 && json.data && json.data.timings) {
+          currentTimings = json.data.timings;
+          const hijri = json.data.date && json.data.date.hijri;
+          isRamadanMonth = Boolean(hijri && hijri.month && Number(hijri.month.number) === 9);
+          const hijriStr = hijri ? `${hijri.day} ${hijri.month.en} ${hijri.year}` : "";
+          updateDateHeader(hijriStr);
+          dataSourceBadgeEl.textContent = "Diyanet Metodu (13)";
+          dataSourceBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        } else {
+          throw new Error("Beklenmeyen veri formatı");
+        }
+      } catch (err) {
+        currentTimings = { ...FALLBACK_TIMINGS };
+        updateDateHeader("");
+        dataSourceBadgeEl.textContent = "Çevrimdışı Örnek Veri";
+        dataSourceBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30";
+        statusMessageEl.textContent = "Canlı API'ye şu an ulaşılamadığı için örnek vakitler gösteriliyor. İnternet bağlantısıyla gerçek zamanlı Diyanet metodu vakitleri otomatik yüklenir.";
+        statusMessageEl.classList.remove("hidden");
+      }
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    function openModal() {
+      populateCitySelect();
+      ramadanModeSelectEl.value = ramadanMode;
+      settingsModal.classList.remove("hidden");
+      settingsModal.classList.add("flex");
+    }
+
+    function closeModal() {
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    }
+
+    openSettingsBtn.addEventListener("click", openModal);
+    closeSettingsBtn.addEventListener("click", closeModal);
+    cancelSettingsBtn.addEventListener("click", closeModal);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeModal();
+    });
+
+    saveSettingsBtn.addEventListener("click", () => {
+      selectedCity = citySelectEl.value;
+      ramadanMode = ramadanModeSelectEl.value;
+      try {
+        localStorage.setItem("ezan_city", selectedCity);
+        localStorage.setItem("ezan_ramadan_mode", ramadanMode);
+      } catch (_) {}
+      closeModal();
+      fetchPrayerTimes(selectedCity);
+    });
+
+    // Başlangıç
+    populateCitySelect();
+    updateDateHeader("");
+    fetchPrayerTimes(selectedCity);
+  </script>
+</body>
+</html>
