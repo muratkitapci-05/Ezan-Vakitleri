@@ -1,11 +1,11 @@
-const CACHE_NAME = "ezan-vakitleri-v1";
+const CACHE_NAME = "ezan-vakitleri-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./assets/amasya-buyuk-camii.jpg",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "./amasya-buyuk-camii.jpg",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
