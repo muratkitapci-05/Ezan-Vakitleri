@@ -19,12 +19,16 @@
       box-sizing: border-box;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
       color: #f8fafc;
       background-color: #0f172a;
-      overflow-x: hidden;
     }
     .bg-layer {
       position: fixed;
@@ -87,12 +91,12 @@
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col h-[100dvh] overflow-hidden select-none">
   <div class="bg-layer" aria-hidden="true"></div>
   <div class="bg-overlay" aria-hidden="true"></div>
 
   <!-- Üst Başlık / Şehir ve Ayarlar -->
-  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-3">
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-3 shrink-0">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-lg">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -131,9 +135,9 @@
   </header>
 
   <!-- Ana İçerik -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center gap-6 py-6 sm:py-10">
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 flex flex-col justify-center gap-3 sm:gap-5 py-2 sm:py-6 overflow-hidden">
     <!-- En Üstteki Geri Sayım Göstergesi -->
-    <section class="glass-card rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
+    <section class="glass-card rounded-3xl p-4 sm:p-8 text-center shadow-2xl relative overflow-hidden shrink-0">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm font-medium mb-3">
         <span class="w-2 h-2 rounded-full bg-amber-400 live-dot"></span>
         <span id="nextPrayerLabel">Bir sonraki ezan vaktine kalan süre</span>
@@ -141,17 +145,17 @@
 
       <div class="flex items-baseline justify-center gap-2 sm:gap-4 my-2">
         <div class="flex flex-col items-center">
-          <span id="cdHours" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white tabular-nums drop-shadow-md">00</span>
+          <span id="cdHours" class="text-4xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white tabular-nums drop-shadow-md">00</span>
           <span class="text-[11px] sm:text-xs uppercase tracking-widest text-slate-300 mt-1">Saat</span>
         </div>
         <span class="text-4xl sm:text-6xl font-light text-amber-400/80 -mt-5">:</span>
         <div class="flex flex-col items-center">
-          <span id="cdMinutes" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white tabular-nums drop-shadow-md">00</span>
+          <span id="cdMinutes" class="text-4xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white tabular-nums drop-shadow-md">00</span>
           <span class="text-[11px] sm:text-xs uppercase tracking-widest text-slate-300 mt-1">Dakika</span>
         </div>
         <span class="text-4xl sm:text-6xl font-light text-amber-400/80 -mt-5">:</span>
         <div class="flex flex-col items-center">
-          <span id="cdSeconds" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-amber-300 tabular-nums drop-shadow-md">00</span>
+          <span id="cdSeconds" class="text-4xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-amber-300 tabular-nums drop-shadow-md">00</span>
           <span class="text-[11px] sm:text-xs uppercase tracking-widest text-slate-300 mt-1">Saniye</span>
         </div>
       </div>
@@ -170,7 +174,7 @@
     </section>
 
     <!-- Ramazan / İftar ve Sahur Geri Sayım Şeridi -->
-    <section id="ramadanBanner" class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/35 bg-gradient-to-r from-amber-950/45 via-slate-900/55 to-amber-950/45 shadow-xl">
+    <section id="ramadanBanner" class="glass-card rounded-2xl p-3 sm:p-5 border border-amber-400/35 shrink-0 bg-gradient-to-r from-amber-950/45 via-slate-900/55 to-amber-950/45 shadow-xl">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3 text-center sm:text-left">
           <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
@@ -206,7 +210,7 @@
 
     <!-- Günlük Ezan Vakitleri (Sırasıyla: İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı) -->
     <section aria-label="Günlük Ezan Vakitleri">
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" id="prayerCardsGrid">
+      <div class="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4" id="prayerCardsGrid">
         <!-- JS ile doldurulur -->
       </div>
     </section>
@@ -215,7 +219,7 @@
     <div id="statusMessage" class="text-center text-xs text-slate-300/90 hidden"></div>
   </main>
 
-  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-5 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300/80">
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-3 pt-1 flex flex-col sm:flex-row shrink-0 items-center justify-between gap-2 text-xs text-slate-300/80">
     <span>Arka plan: Amasya Sultan II. Bayezid Camii (Büyük Camii)</span>
     <span id="hijriDateDisplay" class="text-amber-200/90"></span>
   </footer>
@@ -397,7 +401,7 @@
         const isNext = item.key === nextKey;
         const isActive = item.key === activeKey;
 
-        let classes = "glass-tile rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center relative";
+        let classes = "glass-tile rounded-2xl p-2.5 sm:p-5 flex flex-col items-center justify-center text-center relative";
         let badge = "";
         if (isNext) {
           classes += " next-prayer";
